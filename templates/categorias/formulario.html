@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import encabezado, icono, csrf, campo, textarea, acciones_formulario %}
+{% set titulo_form = 'Editar categoría' if categoria else 'Nueva categoría' %}
+{% block titulo %}{{ titulo_form }}{% endblock %}
+{% block ubicacion %}Categorías{% endblock %}
+{% block contenido %}
+<a class="back-link" href="{{ url_for('categorias.listar') }}">{{ icono('arrow-left') }} Volver a categorías</a>
+{{ encabezado(titulo_form, 'Define el nombre con el que se agruparán los equipos.') }}
+<form method="post" class="surface record-form">
+  {{ csrf() }}
+  <div class="form-body form-grid">
+    <div class="full-width">{{ campo(formulario, 'nombre', 'Nombre', limite=80) }}</div>
+    <div class="full-width">{{ textarea(formulario, 'descripcion', 'Descripción') }}</div>
+  </div>
+  {{ acciones_formulario(url_for('categorias.listar'), 'Guardar categoría') }}
+</form>
+{% endblock %}

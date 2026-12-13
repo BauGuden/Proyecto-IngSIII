@@ -1,0 +1,40 @@
+{% from 'componentes.html' import insignia, paginacion, icono %}
+{% macro tabla(pagina, ahora, mostrar_usuario=true) %}
+<div class="table-responsive">
+  <table class="table admin-table">
+    <thead>
+      <tr>
+        <th scope="col">Equipo</th>
+        {% if mostrar_usuario %}<th scope="col">Usuario</th>{% endif %}
+        <th scope="col">Fecha de préstamo</th>
+        <th scope="col">Devolución prevista</th>
+        <th scope="col">Estado</th>
+        <th scope="col">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for prestamo in pagina.items %}
+      <tr>
+        <td><strong class="table-title">{{ prestamo.equipo.nombre }}</strong><small class="table-secondary">{{ prestamo.equipo.codigo }}</small></td>
+        {% if mostrar_usuario %}<td>{{ prestamo.usuario.nombre_completo }}</td>{% endif %}
+        <td class="text-nowrap">{{ prestamo.fecha_prestamo|fecha }}</td>
+        <td class="text-nowrap">{{ prestamo.fecha_devolucion_prevista|fecha }}</td>
+        <td>
+          {{ insignia(prestamo.estado, prestamo.esta_vencido(ahora)) }}
+          {% if prestamo.devolucion %}<small class="table-secondary">{{ prestamo.devolucion.fecha_devolucion|fecha }}</small>{% endif %}
+        </td>
+        <td>
+          <div class="row-actions">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('prestamos.detalle', prestamo_id=prestamo.id) }}">{{ icono('eye') }} Detalle</a>
+            {% if prestamo.estado == 'ACTIVO' %}
+            <a class="text-link" href="{{ url_for('devoluciones.registrar', prestamo_id=prestamo.id) }}">Devolver</a>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ paginacion(pagina) }}
+{% endmacro %}

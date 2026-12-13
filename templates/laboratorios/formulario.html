@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import encabezado, icono, csrf, campo, acciones_formulario %}
+{% set titulo_form = 'Editar laboratorio' if laboratorio else 'Nuevo laboratorio' %}
+{% block titulo %}{{ titulo_form }}{% endblock %}
+{% block ubicacion %}Laboratorios{% endblock %}
+{% block contenido %}
+<a class="back-link" href="{{ url_for('laboratorios.listar') }}">{{ icono('arrow-left') }} Volver a laboratorios</a>
+{{ encabezado(titulo_form, 'Registra el aula, su ubicación y la cantidad de computadoras.') }}
+<form method="post" class="surface record-form">
+  {{ csrf() }}
+  <div class="form-body form-grid">
+    <div>{{ campo(formulario, 'codigo', 'Código', limite=40, placeholder='Por ejemplo, LAB-101') }}</div>
+    <div>{{ campo(formulario, 'nombre', 'Nombre del aula', limite=120) }}</div>
+    <div>{{ campo(formulario, 'ubicacion', 'Ubicación', limite=120) }}</div>
+    <div>{{ campo(formulario, 'computadoras', 'Computadoras', tipo='number', minimo=1) }}</div>
+  </div>
+  {{ acciones_formulario(url_for('laboratorios.listar'), 'Guardar laboratorio') }}
+</form>
+{% endblock %}

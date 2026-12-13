@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import encabezado, icono, insignia, vacio %}
+{% from 'prestamos/tabla.html' import tabla %}
+{% block titulo %}Historial de usuario{% endblock %}
+{% block ubicacion %}Usuarios{% endblock %}
+{% block contenido %}
+<a class="back-link" href="{{ url_for('usuarios.listar') }}">{{ icono('arrow-left') }} Volver a usuarios</a>
+{% call encabezado(usuario.nombre_completo, usuario.tipo_usuario|etiqueta ~ ' · CI ' ~ usuario.ci) %}
+  {{ insignia('ACTIVO' if usuario.activo else 'INACTIVO') }}
+  <a class="btn btn-outline-secondary" href="{{ url_for('usuarios.guardar', usuario_id=usuario.id) }}">{{ icono('pencil') }} Editar usuario</a>
+{% endcall %}
+<section class="surface">
+  <div class="panel-heading"><h2>Historial de préstamos y devoluciones</h2></div>
+  {% if pagina.items %}
+  {{ tabla(pagina, ahora, mostrar_usuario=false) }}
+  {% else %}
+  {{ vacio('clock-history', 'Aún no hay préstamos', 'Los préstamos que reciba este usuario aparecerán aquí.') }}
+  {% endif %}
+</section>
+{% endblock %}

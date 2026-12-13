@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import encabezado, icono, csrf, campo, textarea, selector, opcion, insignia, error_campo, acciones_formulario %}
+{% set titulo_form = 'Editar equipo' if equipo else 'Nuevo equipo' %}
+{% block titulo %}{{ titulo_form }}{% endblock %}
+{% block ubicacion %}Equipos{% endblock %}
+{% block contenido %}
+<a class="back-link" href="{{ url_for('equipos.listar') }}">{{ icono('arrow-left') }} Volver a equipos</a>
+{{ encabezado(titulo_form, 'Registra los datos que identifican el equipo dentro del inventario.') }}
+{% if categorias %}
+<form class="surface record-form" method="post">
+  {{ csrf() }}
+  <div class="form-body">
+    <div class="form-grid">
+      <div>{{ campo(formulario, 'codigo', 'Código', limite=40, placeholder='Por ejemplo, INF-016') }}</div>
+      <div>{{ campo(formulario, 'nombre', 'Nombre del equipo', limite=120) }}</div>
+      <div>{{ campo(formulario, 'marca', 'Marca', limite=80) }}</div>
+      <div>{{ campo(formulario, 'modelo', 'Modelo', limite=80) }}</div>
+      <div>
+        {% call selector(formulario, 'categoria_id', 'Categoría') %}
+          {% for item in categorias %}{{ opcion(formulario, 'categoria_id', item.id, item.nombre) }}{% endfor %}
+        {% endcall %}
+      </div>
+      <div>
+        {% if equipo and equipo.estado == 'PRESTADO' %}
+        <div class="form-label">Estado actual</div>
+        {{ insignia(equipo.estado) }}
+        <div class="form-text">El estado se actualizará al registrar la devolución.</div>
+        {{ error_campo(formulario, 'estado') }}
+        {% else %}
+          {% call selector(formulario, 'estado', 'Estado', vacio=none) %}
+            {% for estado in estados %}{{ opcion(formulario, 'estado', estado, estado|etiqueta) }}{% endfor %}
+          {% endcall %}
+        {% endif %}
+      </div>
+      <div class="full-width">{{ textarea(formulario, 'descripcion', 'Descripción') }}</div>
+    </div>
+  </div>
+  {{ acciones_formulario(url_for('equipos.listar'), 'Guardar equipo') }}
+</form>
+{% else %}
+<div class="alert alert-info">Crea una <a class="alert-link" href="{{ url_for('categorias.guardar') }}">categoría</a> para poder registrar equipos.</div>
+{% endif %}
+{% if equipo and equipo.estado != 'PRESTADO' and not equipo.prestamos %}
+<form class="record-form danger-actions" method="post" action="{{ url_for('equipos.eliminar', equipo_id=equipo.id) }}" data-confirmar="¿Eliminar este equipo del inventario?">
+  {{ csrf() }}
+  <button class="btn btn-outline-danger" type="submit">{{ icono('trash') }} Eliminar equipo</button>
+</form>
+{% endif %}
+{% endblock %}

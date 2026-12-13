@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import encabezado, icono, vacio %}
+{% block titulo %}Categorías{% endblock %}
+{% block ubicacion %}Categorías{% endblock %}
+{% block contenido %}
+<a class="back-link" href="{{ url_for('equipos.listar') }}">{{ icono('arrow-left') }} Volver a equipos</a>
+{% call encabezado('Categorías', 'Organiza los equipos por tipo dentro del inventario.') %}
+  <a class="btn btn-primary" href="{{ url_for('categorias.guardar') }}">{{ icono('plus-lg') }} Nueva categoría</a>
+{% endcall %}
+<section class="surface" aria-label="Categorías de equipos">
+  {% if categorias %}
+  <div class="table-responsive">
+    <table class="table admin-table">
+      <thead><tr><th scope="col">Categoría</th><th scope="col">Descripción</th><th scope="col">Equipos</th><th scope="col">Acciones</th></tr></thead>
+      <tbody>
+        {% for categoria, cantidad in categorias %}
+        <tr>
+          <td><strong class="table-title">{{ categoria.nombre }}</strong></td>
+          <td>{{ categoria.descripcion or '—' }}</td>
+          <td><a class="text-link" href="{{ url_for('equipos.listar', categoria=categoria.id) }}">{{ cantidad }}</a></td>
+          <td><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('categorias.guardar', categoria_id=categoria.id) }}">{{ icono('pencil') }} Editar</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ vacio('tags', 'Aún no hay categorías', 'Crea una categoría antes de registrar el primer equipo.') }}
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import encabezado, insignia, icono, vacio %}
+{% set tarjetas = [
+  ('Total de equipos', total, 'boxes', 'blue', {}),
+  ('Disponibles', equipos.DISPONIBLE, 'check-circle', 'green', {'estado': 'DISPONIBLE'}),
+  ('Prestados', equipos.PRESTADO, 'arrow-up-right-square', 'amber', {'estado': 'PRESTADO'}),
+  ('En mantenimiento', equipos.MANTENIMIENTO, 'wrench-adjustable', 'red', {'estado': 'MANTENIMIENTO'})
+] %}
+{% block contenido %}
+{% call encabezado('Panel de control', 'Consulta el inventario y la actividad de préstamos del laboratorio.') %}
+<a class="btn btn-primary" href="{{ url_for('prestamos.registrar') }}">{{ icono('plus-lg') }} Nuevo préstamo</a>
+{% endcall %}
+
+<section class="metrics" aria-label="Estado del inventario">
+  {% for etiqueta, cantidad, icon, tono, filtros in tarjetas %}
+  <a class="surface metric" href="{{ url_for('equipos.listar', **filtros) }}">
+    <div class="metric-top">
+      <span class="icon-tile tone-{{ tono }}">{{ icono(icon) }}</span>
+      <span class="metric-arrow">{{ icono('arrow-up-right') }}</span>
+    </div>
+    <strong>{{ cantidad }}</strong>
+    <span class="metric-label">{{ etiqueta }}</span>
+  </a>
+  {% endfor %}
+</section>
+
+<div class="dashboard-middle">
+  <section class="surface inventory">
+    <div class="panel-heading">
+      <div><h2>Disponibilidad de equipos</h2><p>Distribución actual del inventario</p></div>
+      <a class="text-link" href="{{ url_for('equipos.listar') }}">Ver equipos {{ icono('arrow-right') }}</a>
+    </div>
+    <div class="inventory-body">
+      <div class="inventory-summary">
+        <strong>{{ ((equipos.DISPONIBLE * 100 / total)|round|int) if total else 0 }}%</strong>
+        <span>del inventario disponible</span>
+      </div>
+      <div class="distribution" aria-hidden="true">
+        {% for etiqueta, cantidad, icon, tono, filtros in tarjetas[1:] %}
+        {% if cantidad %}<span class="segment segment-{{ tono }}" style="flex-grow: {{ cantidad }}"></span>{% endif %}
+        {% endfor %}
+      </div>
+      <div class="legend">
+        {% for etiqueta, cantidad, icon, tono, filtros in tarjetas[1:] %}
+        <div><span class="legend-dot segment-{{ tono }}"></span><span>{{ etiqueta }}</span><strong>{{ cantidad }}</strong></div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="surface follow-up">
+    <div class="panel-heading"><div><h2>Seguimiento</h2><p>Usuarios y préstamos</p></div></div>
+    <div class="follow-up-body">
+      {% set seguimiento = [
+        ('Usuarios registrados', usuarios, 'people', 'blue', url_for('usuarios.listar')),
+        ('Préstamos activos', activos, 'arrow-up-right-square', 'blue', url_for('prestamos.listar')),
+        ('Préstamos vencidos', vencidos, 'clock-history', 'amber', url_for('prestamos.listar', vista='vencidos'))
+      ] %}
+      {% for titulo, cantidad, icon, tono, enlace in seguimiento %}
+      <a class="follow-up-row" href="{{ enlace }}">
+        <span class="icon-tile tone-{{ tono }}">{{ icono(icon) }}</span>
+        <span class="follow-up-label">{{ titulo }}</span>
+        <strong>{{ cantidad }}</strong>{{ icono('chevron-right') }}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<section class="surface">
+  <div class="panel-heading">
+    <div><h2>Últimos movimientos</h2><p>Préstamos y devoluciones recientes</p></div>
+    <a class="text-link" href="{{ url_for('prestamos.listar', vista='finalizados') }}">Ver historial {{ icono('arrow-right') }}</a>
+  </div>
+  {% if movimientos %}
+  <div class="table-responsive">
+    <table class="table admin-table movement-table" role="table" aria-label="Últimos movimientos">
+      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Movimiento</th><th role="columnheader" scope="col">Equipo</th><th role="columnheader" scope="col">Usuario</th><th role="columnheader" scope="col">Fecha y hora</th><th role="columnheader" scope="col">Estado</th></tr></thead>
+      <tbody role="rowgroup">
+        {% for fecha, prestamo, devolucion in movimientos %}
+        <tr role="row">
+          <td role="cell">
+            <a class="movement-link" href="{{ url_for('prestamos.detalle', prestamo_id=prestamo.id) }}">
+              <span class="icon-tile tone-{{ 'green' if devolucion else 'blue' }}">{{ icono('arrow-return-left' if devolucion else 'arrow-up-right') }}</span>
+              {{ 'Devolución' if devolucion else 'Préstamo' }}
+            </a>
+          </td>
+          <td role="cell"><strong class="table-title">{{ prestamo.equipo.nombre }}</strong><small class="table-secondary">{{ prestamo.equipo.codigo }}</small></td>
+          <td role="cell">{{ prestamo.usuario.nombre_completo }}</td>
+          <td role="cell" class="text-nowrap">{{ fecha|fecha }}</td>
+          <td role="cell">{{ insignia(devolucion.condicion_equipo) if devolucion else insignia(prestamo.estado, prestamo.esta_vencido(ahora)) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ vacio('arrow-left-right', 'Aún no hay movimientos', 'Los préstamos y devoluciones registrados aparecerán aquí.') }}
+  {% endif %}
+</section>
+<div class="dashboard-footer">Proyecto N.º 11 · Ingeniería de Software</div>
+{% endblock %}

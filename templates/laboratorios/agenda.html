@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import encabezado, icono, paginacion, insignia, vacio, csrf %}
+{% block titulo %}Agenda de reservas{% endblock %}
+{% block ubicacion %}Laboratorios{% endblock %}
+{% block contenido %}
+<a class="back-link" href="{{ url_for('laboratorios.listar') }}">{{ icono('arrow-left') }} Volver a laboratorios</a>
+{% call encabezado('Agenda de reservas', 'Consulta las horas ocupadas y registra el uso de un aula.') %}
+  <a class="btn btn-primary" href="{{ url_for('laboratorios.reservar', laboratorio_id=laboratorio_id, dia=dia or none) }}">{{ icono('plus-lg') }} Nueva reserva</a>
+{% endcall %}
+<section class="surface" aria-label="Agenda de reservas">
+  <nav class="record-tabs" aria-label="Vista de reservas">
+    <a href="{{ url_for('laboratorios.agenda', laboratorio_id=laboratorio_id) }}" {% if not historial %}class="active" aria-current="page"{% endif %}>Agenda</a>
+    <a href="{{ url_for('laboratorios.agenda', vista='historial', laboratorio_id=laboratorio_id) }}" {% if historial %}class="active" aria-current="page"{% endif %}>Historial</a>
+  </nav>
+  <form class="filter-bar" method="get">
+    {% if historial %}<input type="hidden" name="vista" value="historial">{% endif %}
+    <div>
+      <label class="visually-hidden" for="laboratorio_id">Laboratorio</label>
+      <select class="form-select" id="laboratorio_id" name="laboratorio_id">
+        <option value="">Todos los laboratorios</option>
+        {% for laboratorio in laboratorios %}
+        <option value="{{ laboratorio.id }}" {{ 'selected' if laboratorio.id == laboratorio_id }}>{{ laboratorio.codigo }} · {{ laboratorio.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="visually-hidden" for="dia">Día de la reserva</label>
+      <input class="form-control" name="dia" id="dia" type="date" value="{{ dia }}">
+    </div>
+    <button class="btn btn-outline-secondary" type="submit">{{ icono('funnel') }} Filtrar</button>
+  </form>
+  {% if pagina.items %}
+  <div class="table-responsive">
+    <table class="table admin-table">
+      <thead><tr><th scope="col">Aula</th><th scope="col">Solicitante</th><th scope="col">Horario</th><th scope="col">Motivo</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+      <tbody>
+        {% for reserva in pagina.items %}
+        {% set estado = reserva.estado_en(ahora) %}
+        <tr>
+          <td><strong class="table-title">{{ reserva.laboratorio.nombre }}</strong><small class="table-secondary">{{ reserva.laboratorio.codigo }}</small></td>
+          <td>{{ reserva.usuario.nombre_completo }}</td>
+          <td class="text-nowrap"><strong class="table-title">{{ reserva.inicio.strftime('%d/%m/%Y') }}</strong><small class="table-secondary">{{ reserva.inicio.strftime('%H:%M') }} a {{ reserva.fin.strftime('%H:%M') }}</small></td>
+          <td>{{ reserva.motivo }}</td>
+          <td>{{ insignia(estado) }}</td>
+          <td>
+            {% if estado == 'PROGRAMADA' %}
+            <form method="post" action="{{ url_for('laboratorios.cancelar', reserva_id=reserva.id) }}" data-confirmar="¿Cancelar esta reserva y liberar el horario?">
+              {{ csrf() }}
+              <button class="btn btn-sm btn-outline-secondary" type="submit">Cancelar</button>
+            </form>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ paginacion(pagina) }}
+  {% else %}
+  {{ vacio('calendar3', 'No hay reservas para mostrar', 'Puedes consultar otro día o registrar una reserva.') }}
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import encabezado, icono, csrf, campo, textarea, selector, opcion, acciones_formulario %}
+{% block titulo %}Nuevo préstamo{% endblock %}
+{% block ubicacion %}Préstamos{% endblock %}
+{% block contenido %}
+<a class="back-link" href="{{ url_for('prestamos.listar') }}">{{ icono('arrow-left') }} Volver a préstamos</a>
+{{ encabezado('Nuevo préstamo', 'Asigna un equipo disponible a un usuario activo.') }}
+{% if error %}<div class="alert alert-danger record-form" role="alert">{{ icono('exclamation-circle') }} {{ error }}</div>{% endif %}
+{% if not usuarios %}
+<div class="alert alert-info record-form">Para registrar el préstamo necesitas un <a class="alert-link" href="{{ url_for('usuarios.listar') }}">usuario activo</a>.</div>
+{% endif %}
+{% if not equipos %}
+<div class="alert alert-info record-form"><a class="alert-link" href="{{ url_for('equipos.listar') }}">Consulta el inventario</a> para revisar la disponibilidad de equipos.</div>
+{% endif %}
+{% if usuarios and equipos %}
+<form method="post" class="surface record-form">
+  {{ csrf() }}
+  <div class="form-body form-grid">
+    <div>
+      {% call selector(formulario, 'usuario_id', 'Usuario') %}
+        {% for usuario in usuarios %}{{ opcion(formulario, 'usuario_id', usuario.id, usuario.nombre_completo ~ ' · ' ~ usuario.ci) }}{% endfor %}
+      {% endcall %}
+    </div>
+    <div>
+      {% call selector(formulario, 'equipo_id', 'Equipo') %}
+        {% for equipo in equipos %}{{ opcion(formulario, 'equipo_id', equipo.id, equipo.codigo ~ ' · ' ~ equipo.nombre) }}{% endfor %}
+      {% endcall %}
+    </div>
+    <div>{{ campo(formulario, 'fecha_prestamo', 'Fecha y hora del préstamo', tipo='datetime-local', minimo=fecha_minima) }}</div>
+    <div>{{ campo(formulario, 'fecha_devolucion_prevista', 'Devolución prevista', tipo='datetime-local', minimo=fecha_minima) }}</div>
+    <div class="full-width">{{ textarea(formulario, 'observaciones', 'Observaciones') }}</div>
+    <p class="form-text full-width mb-0">{{ icono('clock') }} Hasta {{ horas_maximas }} horas hábiles. La entrega y la devolución prevista se registran de lunes a viernes, en hora de La Paz.</p>
+  </div>
+  {{ acciones_formulario(url_for('prestamos.listar'), 'Registrar préstamo') }}
+</form>
+{% endif %}
+{% endblock %}

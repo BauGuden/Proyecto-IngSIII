@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import encabezado, icono, insignia, buscar, paginacion, vacio %}
+{% block titulo %}Equipos{% endblock %}
+{% block ubicacion %}Equipos{% endblock %}
+{% block contenido %}
+{% call encabezado('Equipos', 'Administra el inventario y consulta la disponibilidad de cada equipo.') %}
+  <a class="btn btn-outline-secondary" href="{{ url_for('categorias.listar') }}">{{ icono('tags') }} Categorías</a>
+  <a class="btn btn-primary" href="{{ url_for('equipos.guardar') }}">{{ icono('plus-lg') }} Nuevo equipo</a>
+{% endcall %}
+<section class="surface" aria-label="Inventario de equipos">
+  <form class="filter-bar" method="get">
+    {{ buscar(q, 'Buscar por código, equipo o marca') }}
+    <div>
+      <label class="visually-hidden" for="estado">Estado</label>
+      <select class="form-select" id="estado" name="estado">
+        <option value="">Todos los estados</option>
+        {% for valor in estados %}<option value="{{ valor }}" {{ 'selected' if estado == valor }}>{{ valor|etiqueta }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="visually-hidden" for="categoria">Categoría</label>
+      <select class="form-select" id="categoria" name="categoria">
+        <option value="">Todas las categorías</option>
+        {% for item in categorias %}<option value="{{ item.id }}" {{ 'selected' if categoria == item.id }}>{{ item.nombre }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-outline-secondary" type="submit">{{ icono('funnel') }} Filtrar</button>
+    {% if q or estado or categoria %}<a class="text-link" href="{{ url_for('equipos.listar') }}">Limpiar</a>{% endif %}
+  </form>
+  {% if pagina.items %}
+  <div class="table-responsive">
+    <table class="table admin-table">
+      <thead><tr><th scope="col">Equipo</th><th scope="col">Categoría</th><th scope="col">Marca y modelo</th><th scope="col">Disponibilidad</th><th scope="col">Acciones</th></tr></thead>
+      <tbody>
+        {% for equipo in pagina.items %}
+        <tr>
+          <td><strong class="table-title">{{ equipo.nombre }}</strong><small class="table-secondary">{{ equipo.codigo }}</small></td>
+          <td>{{ equipo.categoria.nombre }}</td>
+          <td>{{ equipo.marca }} <span class="text-secondary">{{ equipo.modelo }}</span></td>
+          <td>{{ insignia(equipo.estado) }}</td>
+          <td>
+            <div class="row-actions">
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('equipos.guardar', equipo_id=equipo.id) }}">{{ icono('pencil') }} Editar</a>
+              {% if equipo.estado == 'DISPONIBLE' %}
+              <a class="text-link" href="{{ url_for('prestamos.registrar', equipo_id=equipo.id) }}">Prestar</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ paginacion(pagina) }}
+  {% else %}
+  {{ vacio('pc-display', 'No hay equipos para mostrar', 'Ajusta los filtros o registra un equipo.') }}
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,2 @@
+Migraciones de PostgreSQL. Flask obtiene la conexión de las variables DB_*.
+Consulta el README del proyecto para aplicar la revisión inicial.

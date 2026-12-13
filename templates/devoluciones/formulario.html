@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import encabezado, icono, csrf, campo, textarea, selector, opcion, acciones_formulario %}
+{% block titulo %}Nueva devolución{% endblock %}
+{% block ubicacion %}Devoluciones{% endblock %}
+{% block contenido %}
+<a class="back-link" href="{{ url_for('devoluciones.listar') }}">{{ icono('arrow-left') }} Volver a devoluciones</a>
+{{ encabezado('Nueva devolución', 'Finaliza un préstamo y registra la condición física del equipo.') }}
+{% if error %}<div class="alert alert-danger record-form" role="alert">{{ icono('exclamation-circle') }} {{ error }}</div>{% endif %}
+{% if prestamos %}
+<form method="post" class="surface record-form" data-confirmar="¿Registrar la devolución y finalizar el préstamo?">
+  {{ csrf() }}
+  <div class="form-body form-grid">
+    <div class="full-width">
+      {% call selector(formulario, 'prestamo_id', 'Préstamo activo') %}
+        {% for prestamo in prestamos %}
+        {{ opcion(formulario, 'prestamo_id', prestamo.id, '#' ~ prestamo.id ~ ' · ' ~ prestamo.equipo.codigo ~ ' · ' ~ prestamo.equipo.nombre ~ ' · ' ~ prestamo.usuario.nombre_completo) }}
+        {% endfor %}
+      {% endcall %}
+    </div>
+    <div>{{ campo(formulario, 'fecha_devolucion', 'Fecha y hora de devolución', tipo='datetime-local') }}</div>
+    <div>
+      {% call selector(formulario, 'condicion_equipo', 'Condición del equipo', vacio=none) %}
+        {% for condicion in condiciones %}{{ opcion(formulario, 'condicion_equipo', condicion, condicion|etiqueta) }}{% endfor %}
+      {% endcall %}
+      <p class="form-text mb-0" id="ayuda-condicion">En buen estado queda disponible. Si está dañado, pasa a mantenimiento.</p>
+    </div>
+    <div class="full-width">{{ textarea(formulario, 'observaciones', 'Observaciones') }}</div>
+  </div>
+  {{ acciones_formulario(url_for('devoluciones.listar'), 'Registrar devolución') }}
+</form>
+{% else %}
+<div class="alert alert-info record-form">El registro de devoluciones requiere un <a class="alert-link" href="{{ url_for('prestamos.listar') }}">préstamo activo</a>.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import encabezado, icono, csrf, campo, selector, opcion, acciones_formulario %}
+{% set titulo_form = 'Editar usuario' if usuario else 'Nuevo usuario' %}
+{% block titulo %}{{ titulo_form }}{% endblock %}
+{% block ubicacion %}Usuarios{% endblock %}
+{% block contenido %}
+<a class="back-link" href="{{ url_for('usuarios.listar') }}">{{ icono('arrow-left') }} Volver a usuarios</a>
+{{ encabezado(titulo_form, 'Registra los datos del prestatario del laboratorio.') }}
+<form method="post" class="surface record-form">
+  {{ csrf() }}
+  <div class="form-body form-grid">
+    <div>{{ campo(formulario, 'nombres', 'Nombres', limite=80) }}</div>
+    <div>{{ campo(formulario, 'apellidos', 'Apellidos', limite=80) }}</div>
+    <p class="form-text full-width mb-0">Usa letras, espacios, guiones o apóstrofos en nombres y apellidos.</p>
+    <div>{{ campo(formulario, 'ci', 'Carnet de identidad', limite=30) }}</div>
+    <div>{{ campo(formulario, 'correo', 'Correo electrónico', tipo='email', limite=254) }}</div>
+    <div>
+      {% call selector(formulario, 'tipo_usuario', 'Tipo de usuario') %}
+        {% for tipo in tipos %}{{ opcion(formulario, 'tipo_usuario', tipo, tipo|etiqueta) }}{% endfor %}
+      {% endcall %}
+    </div>
+    <div>{{ campo(formulario, 'matricula', 'Matrícula universitaria', limite=30, obligatorio=false) }}</div>
+  </div>
+  {{ acciones_formulario(url_for('usuarios.listar'), 'Guardar usuario') }}
+</form>
+{% endblock %}

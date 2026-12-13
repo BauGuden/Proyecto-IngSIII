@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import encabezado, icono, paginacion, vacio %}
+{% block titulo %}Laboratorios{% endblock %}
+{% block ubicacion %}Laboratorios{% endblock %}
+{% block contenido %}
+{% call encabezado('Laboratorios', 'Gestiona las aulas con computadoras y consulta sus horarios de reserva.') %}
+  <a class="btn btn-outline-secondary" href="{{ url_for('laboratorios.agenda') }}">{{ icono('calendar3') }} Agenda</a>
+  <a class="btn btn-primary" href="{{ url_for('laboratorios.guardar') }}">{{ icono('plus-lg') }} Nuevo laboratorio</a>
+{% endcall %}
+<section class="surface" aria-label="Laboratorios de computación">
+  {% if pagina.items %}
+  <div class="table-responsive">
+    <table class="table admin-table">
+      <thead><tr><th scope="col">Aula</th><th scope="col">Ubicación</th><th scope="col">Computadoras</th><th scope="col">Acciones</th></tr></thead>
+      <tbody>
+        {% for laboratorio in pagina.items %}
+        <tr>
+          <td><strong class="table-title">{{ laboratorio.nombre }}</strong><small class="table-secondary">{{ laboratorio.codigo }}</small></td>
+          <td>{{ laboratorio.ubicacion }}</td>
+          <td>{{ laboratorio.computadoras }}</td>
+          <td>
+            <div class="row-actions">
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('laboratorios.guardar', laboratorio_id=laboratorio.id) }}">{{ icono('pencil') }} Editar</a>
+              <a class="text-link" href="{{ url_for('laboratorios.agenda', laboratorio_id=laboratorio.id) }}">Ver horarios</a>
+              <a class="text-link" href="{{ url_for('laboratorios.reservar', laboratorio_id=laboratorio.id) }}">Reservar</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ paginacion(pagina) }}
+  {% else %}
+  {{ vacio('door-open', 'Aún no hay laboratorios', 'Registra un aula para habilitar sus reservas.') }}
+  {% endif %}
+</section>
+{% endblock %}

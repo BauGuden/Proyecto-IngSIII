@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import icono %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block ubicacion %}{{ codigo }}{% endblock %}
+{% block contenido %}
+<div class="surface error-page">
+  <span class="icon-tile tone-red">{{ icono('exclamation-circle') }}</span>
+  <h1>{{ titulo }}</h1>
+  <p>{{ mensaje }}</p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard.inicio') }}">Volver al inicio</a>
+</div>
+{% endblock %}

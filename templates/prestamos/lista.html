@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import encabezado, icono, buscar, vacio %}
+{% from 'prestamos/tabla.html' import tabla %}
+{% block titulo %}Préstamos{% endblock %}
+{% block ubicacion %}Préstamos{% endblock %}
+{% block contenido %}
+{% call encabezado('Préstamos', 'Consulta las entregas vigentes, los vencimientos y los préstamos finalizados.') %}
+  <a class="btn btn-primary" href="{{ url_for('prestamos.registrar') }}">{{ icono('plus-lg') }} Nuevo préstamo</a>
+{% endcall %}
+<section class="surface" aria-label="Listado de préstamos">
+  <nav class="record-tabs" aria-label="Estado del préstamo">
+    {% for id, etiqueta in vistas.items() %}
+    <a class="{{ 'active' if vista == id }}" {% if vista == id %}aria-current="page"{% endif %}
+       href="{{ url_for('prestamos.listar', vista=id, q=q) }}">{{ etiqueta }}</a>
+    {% endfor %}
+  </nav>
+  <form class="filter-bar" method="get">
+    <input type="hidden" name="vista" value="{{ vista }}">
+    {{ buscar(q, 'Buscar por equipo, código o usuario') }}
+    <button class="btn btn-outline-secondary" type="submit">{{ icono('search') }} Buscar</button>
+    {% if q %}<a class="text-link" href="{{ url_for('prestamos.listar', vista=vista) }}">Limpiar</a>{% endif %}
+  </form>
+  {% if pagina.items %}
+  {{ tabla(pagina, ahora) }}
+  {% else %}
+  {{ vacio('arrow-up-right-square', 'No hay préstamos ' ~ vistas[vista]|lower ~ ' para mostrar', 'Prueba con otra búsqueda o consulta una pestaña distinta.') }}
+  {% endif %}
+</section>
+{% endblock %}

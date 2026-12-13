@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from 'componentes.html' import encabezado, icono, csrf, campo, selector, opcion, acciones_formulario %}
+{% block titulo %}Nueva reserva{% endblock %}
+{% block ubicacion %}Laboratorios{% endblock %}
+{% block contenido %}
+<a class="back-link" href="{{ url_for('laboratorios.agenda') }}">{{ icono('arrow-left') }} Volver a la agenda</a>
+{{ encabezado('Nueva reserva de laboratorio', 'Selecciona el aula, el solicitante y el horario de uso.') }}
+{% if error %}<div class="alert alert-danger record-form" role="alert">{{ icono('exclamation-circle') }} {{ error }}</div>{% endif %}
+{% if not laboratorios %}
+<div class="alert alert-info record-form"><a class="alert-link" href="{{ url_for('laboratorios.guardar') }}">Registra un laboratorio</a> para poder reservarlo.</div>
+{% endif %}
+{% if not usuarios %}
+<div class="alert alert-info record-form">Se requiere un <a class="alert-link" href="{{ url_for('usuarios.listar') }}">usuario activo</a> para la reserva.</div>
+{% endif %}
+{% if laboratorios and usuarios %}
+<form method="post" class="surface record-form">
+  {{ csrf() }}
+  <div class="form-body form-grid">
+    <div>
+      {% call selector(formulario, 'laboratorio_id', 'Laboratorio') %}
+        {% for laboratorio in laboratorios %}
+        {{ opcion(formulario, 'laboratorio_id', laboratorio.id, laboratorio.codigo ~ ' · ' ~ laboratorio.nombre) }}
+        {% endfor %}
+      {% endcall %}
+    </div>
+    <div>
+      {% call selector(formulario, 'usuario_id', 'Solicitante') %}
+        {% for usuario in usuarios %}
+        {{ opcion(formulario, 'usuario_id', usuario.id, usuario.nombre_completo ~ ' · ' ~ usuario.ci) }}
+        {% endfor %}
+      {% endcall %}
+    </div>
+    <div>{{ campo(formulario, 'inicio', 'Fecha y hora de inicio', tipo='datetime-local', minimo=fecha_minima) }}</div>
+    <div>{{ campo(formulario, 'fin', 'Fecha y hora de fin', tipo='datetime-local', minimo=fecha_minima) }}</div>
+    <div class="full-width">{{ campo(formulario, 'motivo', 'Motivo', limite=200, placeholder='Por ejemplo, práctica de programación') }}</div>
+    <p class="form-text full-width mb-0">{{ icono('clock') }} La reserva dura de {{ horas_minimas }} a {{ horas_maximas }} horas en el mismo día. Los horarios se registran en hora de La Paz.</p>
+  </div>
+  {{ acciones_formulario(url_for('laboratorios.agenda'), 'Registrar reserva') }}
+</form>
+{% endif %}
+{% endblock %}
